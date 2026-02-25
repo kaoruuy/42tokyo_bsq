@@ -6,76 +6,49 @@
 /*   By: kayoshid <kayoshid@student.42tokyo.jp>     +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/02/25 10:31:22 by kayoshid          #+#    #+#             */
-/*   Updated: 2026/02/25 10:31:23 by kayoshid         ###   ########.fr       */
+/*   Updated: 2026/02/25 21:17:24 by kayoshid         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
-#include <stdlib.h>
 #include "bsq.h"
-
-static int	ft_isdigit(char c)
-{
-	return (c >= '0' && c <= '9');
-}
-
-static int	count_lines(char *s)
-{
-	int	count;
-
-	count = 0;
-	while (*s)
-	{
-		if (*s == '\n')
-			count++;
-		s++;
-	}
-	return (count);
-}
+#include <stdlib.h>
 
 static int	parse_header(char *line, t_map *map)
 {
 	int	i;
-	int	rows;
+	int	len;
 
+	len = 0;
+	while (line[len] && line[len] != '\n')
+		len++;
+	if (len < 4 || line[len] != '\n')
+		return (0);
+	map->full = line[len - 1];
+	map->obstacle = line[len - 2];
+	map->empty = line[len - 3];
 	i = 0;
-	rows = 0;
-	if (!ft_isdigit(line[i]))
-		return (0);
-	while (ft_isdigit(line[i]))
+	map->rows = 0;
+	while (i < len - 3)
 	{
-		rows = rows * 10 + (line[i] - '0');
-		i++;
+		if (!ft_isdigit(line[i]))
+			return (0);
+		map->rows = map->rows * 10 + (line[i++] - '0');
 	}
-	if (rows <= 0 || !line[i] || !line[i + 1] || !line[i + 2])
-		return (0);
-	map->empty = line[i];
-	map->obstacle = line[i + 1];
-	map->full = line[i + 2];
-	if (map->empty == map->obstacle || map->empty == map->full
+	if (map->rows <= 0 || map->empty == map->obstacle || map->empty == map->full
 		|| map->obstacle == map->full)
 		return (0);
-	if (ft_isdigit(map->empty) || ft_isdigit(map->obstacle)
-		|| ft_isdigit(map->full))
-		return (0);
-	map->rows = rows;
-	return (1);
+	return (is_printable(map->empty) && is_printable(map->obstacle)
+		&& is_printable(map->full));
 }
 
 t_map	*parse_map(char *content)
 {
 	t_map	*map;
-	int		expected_lines;
 
 	map = malloc(sizeof(t_map));
 	if (!map)
 		return (NULL);
 	if (!parse_header(content, map))
-	{
-		free(map);
-		return (NULL);
-	}
-	expected_lines = count_lines(content);
-	if (expected_lines - 1 != map->rows && expected_lines != map->rows)
 	{
 		free(map);
 		return (NULL);

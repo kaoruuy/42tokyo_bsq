@@ -6,7 +6,7 @@
 /*   By: kayoshid <kayoshid@student.42tokyo.jp>     +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/02/25 10:31:08 by kayoshid          #+#    #+#             */
-/*   Updated: 2026/02/25 10:31:09 by kayoshid         ###   ########.fr       */
+/*   Updated: 2026/02/25 20:47:28 by kayoshid         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -22,14 +22,17 @@ typedef struct s_map
 	char	full;
 	char	**grid;
 	int		**dp;
-}	t_map;
+}			t_map;
 
-char	*read_file(int fd);
-t_map	*parse_map(char *content);
-void	free_map(t_map *map);
-char	**build_grid(char *content, t_map *map);
-void	free_partial(char **grid, int r);
-int		solve(t_map *map);
-void	print_map(t_map *map);
+char		*read_file(int fd);
+t_map		*parse_map(char *content);
+void		free_map(t_map *map);
+char		**build_grid(char *content, t_map *map);
+void		free_partial(char **grid, int r);
+int			solve(t_map *map);
+void		print_map(t_map *map);
+
+int			ft_isdigit(char c);
+int			is_printable(char c);
 
 #endif
